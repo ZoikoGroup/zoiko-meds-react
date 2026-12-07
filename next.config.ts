@@ -1,36 +1,29 @@
 import type { NextConfig } from "next";
-import { appUrl } from "./lib/config";
 
 const nextConfig: NextConfig = {
+  // Static export: `next build` writes plain HTML/CSS/JS to the "out" folder,
+  // which Jenkins uploads to the web server.
+  output: "export",
 
-  /**
-   * tesseract.js spawns a worker and loads its WASM core by resolving paths
-   * inside its own package at runtime. Bundling it rewrites those paths to a
-   * build-time placeholder, so OCR dies on the first request in a production
-   * build while working perfectly in dev. Load it from node_modules instead.
-   */
-  serverExternalPackages: ["tesseract.js"],
+  // Static export cannot use Next's image optimizer.
+  images: { unoptimized: true },
+
   devIndicators: false,
 
   /**
-   * The platform backend builds every link in outbound email from its
-   * APP_BASE_URL. When that is set to zoikomeds.com, links land on this site —
-   * so the paths it uses must all resolve here.
+   * REMOVED for static hosting (kept here for reference):
    *
-   * `/forgot-password` and `/reset-password` are real pages (they only need the
-   * emailed token, no session). The rest belong to the authenticated app, so
-   * forward them there rather than 404.
+   * serverExternalPackages: ["tesseract.js"],
+   *   Only applies to server-side code. A static export has no server, so any
+   *   feature that runs tesseract.js OCR on a request will not work.
+   *
+   * async redirects() { ... }
+   *   Not supported with output: "export". These redirects are now handled by
+   *   the web server (Caddy) instead:
+   *     /login, /dashboard, /register, /create-account -> the app URL
+   *     /support       -> /contact
+   *     /black-friday  -> /black-friday-landing-page
    */
-  async redirects() {
-    return [
-      { source: "/login", destination: appUrl("/login"), permanent: false },
-      { source: "/dashboard", destination: appUrl("/dashboard"), permanent: false },
-      { source: "/register", destination: appUrl("/register"), permanent: false },
-      { source: "/create-account", destination: appUrl("/register"), permanent: false },
-      { source: "/support", destination: "/contact", permanent: false },
-      { source: "/black-friday", destination: "/black-friday-landing-page", permanent: false },
-    ];
-  },
 };
 
 export default nextConfig;
