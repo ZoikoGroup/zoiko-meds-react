@@ -3,6 +3,10 @@ FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
+# Baked into the browser code at build time (same values the old VM used).
+ARG NEXT_PUBLIC_API_URL=https://api.zoikomeds.com/api
+ARG NEXT_PUBLIC_APP_URL=https://app.zoikomeds.com
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL
 COPY . .
 RUN npm run build
 
