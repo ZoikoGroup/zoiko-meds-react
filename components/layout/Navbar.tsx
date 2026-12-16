@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronDown, Phone } from "lucide-react";
+import { ChevronDown, Globe, Store, ShieldPlus, UserRound, ArrowRight } from "lucide-react";
 import MegaMenu from "./MegaMenu";
 import { platformMegaMenuConfig, patientsMegaMenuConfig, pharmaciesMegaMenuConfig, enterpriseMegaMenuConfig, intelligenceMegaMenuConfig } from "./megaMenuConfigs";
 import { appUrl } from "@/lib/config";
@@ -43,40 +43,16 @@ const NAV_ITEMS: NavItem[] = [
     { label: "Reports", href: "/reports", description: "Compliance & performance" },
     { label: "ZoikoSignal™", href: "/zoikosignal-intelligence/", description: "Shortage intelligence for enterprise use" },
   ]},
-  { label: "About", href: "/about/" },
+  { label: "About", href: "/about/", dropdown: [
+    { label: "About ZoikoMeds", href: "/about/", description: "Our mission and story" },
+    { label: "Trust Center", href: "/trust-center", description: "Security, privacy & compliance" },
+    { label: "Careers", href: "/careers", description: "Join the team" },
+    { label: "Press", href: "/press", description: "News and media resources" },
+    { label: "Contact", href: "/contact", description: "Get in touch" },
+  ]},
 ];
 
 const MEGA_MENU_LABELS = ["Platform", "Patients", "Pharmacies", "Enterprise", "Intelligence"] as const;
-
-function USFlag() {
-  return (
-    <svg width="20" height="14" viewBox="0 0 20 14" xmlns="http://www.w3.org/2000/svg" style={{ borderRadius: "2px", flexShrink: 0, display: "block" }}>
-      <rect width="20" height="14" fill="#B22234"/>
-      <rect y="1.08" width="20" height="1.08" fill="white"/>
-      <rect y="3.23" width="20" height="1.08" fill="white"/>
-      <rect y="5.38" width="20" height="1.08" fill="white"/>
-      <rect y="7.54" width="20" height="1.08" fill="white"/>
-      <rect y="9.69" width="20" height="1.08" fill="white"/>
-      <rect y="11.85" width="20" height="1.08" fill="white"/>
-      <rect width="8" height="7.54" fill="#3C3B6E"/>
-      <circle cx="1.1" cy="1.1" r="0.5" fill="white"/><circle cx="2.5" cy="1.1" r="0.5" fill="white"/>
-      <circle cx="3.9" cy="1.1" r="0.5" fill="white"/><circle cx="5.3" cy="1.1" r="0.5" fill="white"/>
-      <circle cx="6.7" cy="1.1" r="0.5" fill="white"/>
-      <circle cx="1.8" cy="2.15" r="0.5" fill="white"/><circle cx="3.2" cy="2.15" r="0.5" fill="white"/>
-      <circle cx="4.6" cy="2.15" r="0.5" fill="white"/><circle cx="6.0" cy="2.15" r="0.5" fill="white"/>
-      <circle cx="1.1" cy="3.2" r="0.5" fill="white"/><circle cx="2.5" cy="3.2" r="0.5" fill="white"/>
-      <circle cx="3.9" cy="3.2" r="0.5" fill="white"/><circle cx="5.3" cy="3.2" r="0.5" fill="white"/>
-      <circle cx="6.7" cy="3.2" r="0.5" fill="white"/>
-      <circle cx="1.8" cy="4.25" r="0.5" fill="white"/><circle cx="3.2" cy="4.25" r="0.5" fill="white"/>
-      <circle cx="4.6" cy="4.25" r="0.5" fill="white"/><circle cx="6.0" cy="4.25" r="0.5" fill="white"/>
-      <circle cx="1.1" cy="5.3" r="0.5" fill="white"/><circle cx="2.5" cy="5.3" r="0.5" fill="white"/>
-      <circle cx="3.9" cy="5.3" r="0.5" fill="white"/><circle cx="5.3" cy="5.3" r="0.5" fill="white"/>
-      <circle cx="6.7" cy="5.3" r="0.5" fill="white"/>
-      <circle cx="1.8" cy="6.35" r="0.5" fill="white"/><circle cx="3.2" cy="6.35" r="0.5" fill="white"/>
-      <circle cx="4.6" cy="6.35" r="0.5" fill="white"/><circle cx="6.0" cy="6.35" r="0.5" fill="white"/>
-    </svg>
-  );
-}
 
 function DropdownMenu({ items, visible, onItemClick }: { items: DropdownItem[]; visible: boolean; onItemClick: () => void }) {
   return (
@@ -176,19 +152,19 @@ export default function Navbar() {
         .nav-tablet-ctas { display: none !important; }
         .nav-hamburger { display: flex !important; }
         .nav-logo-img { width: 132px !important; height: 33px !important; }
-        .nav-topbar-emergency { display: none !important; }
-        .nav-topbar-divider { display: none !important; }
-        .nav-topbar-flag-text { display: none !important; }
+        .nav-topbar-emergency, .nav-topbar-emergency-divider { display: none !important; }
+        .nav-topbar-divider, .nav-topbar-network { display: none !important; }
+        .nav-topbar-join, .nav-topbar-join-divider { display: none !important; }
 
         /* Small phones */
         @media (min-width: 380px) {
           .nav-logo-img { width: 144px !important; height: 36px !important; }
         }
 
-        /* Tablets and up: show flag text, divider */
+        /* Tablets and up: show network item in the top bar */
         @media (min-width: 640px) {
           .nav-topbar-divider { display: block !important; }
-          .nav-topbar-flag-text { display: inline !important; }
+          .nav-topbar-network { display: flex !important; }
           .nav-logo-img { width: 156px !important; height: 39px !important; }
         }
 
@@ -197,12 +173,22 @@ export default function Navbar() {
           .nav-tablet-ctas { display: flex !important; }
         }
 
+        @media (min-width: 900px) {
+          .nav-topbar-join-divider { display: block !important; }
+          .nav-topbar-join { display: flex !important; }
+        }
+
+        /* Top bar emergency notice needs the full desktop width */
+        @media (min-width: 1200px) {
+          .nav-topbar-emergency-divider { display: block !important; }
+          .nav-topbar-emergency { display: flex !important; }
+        }
+
         /* Desktop nav kicks in */
         @media (min-width: 1024px) {
           .nav-desktop { display: flex !important; }
           .nav-hamburger { display: none !important; }
           .nav-tablet-ctas { display: none !important; }
-          .nav-topbar-emergency { display: inline !important; }
           .nav-logo-img { width: 160px !important; height: 40px !important; }
         }
 
@@ -237,7 +223,7 @@ export default function Navbar() {
 
       {/* ── TOP INFO BAR ── */}
       <div style={{
-        maxHeight: scrolled ? "0px" : "40px",
+        maxHeight: scrolled ? "0px" : "44px",
         opacity: scrolled ? 0 : 1,
         overflow: "hidden",
         transition: "max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.35s ease",
@@ -245,43 +231,59 @@ export default function Navbar() {
       }}>
         <div className="nav-container" style={{
           maxWidth: "1280px", margin: "0 auto", padding: "0 16px",
-          height: "40px", display: "flex", alignItems: "center",
+          height: "44px", display: "flex", alignItems: "center", justifyContent: "space-between",
           minWidth: 0,
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "7px", flexShrink: 0, minWidth: 0 }}>
-            <span style={{ position: "relative", display: "inline-flex", width: "8px", height: "8px", flexShrink: 0 }}>
+          {/* Status */}
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexShrink: 0, minWidth: 0 }}>
+            <span style={{ position: "relative", display: "inline-flex", width: "9px", height: "9px", flexShrink: 0 }}>
               <span style={{
                 position: "absolute", inset: 0, borderRadius: "50%",
-                backgroundColor: "#00A99D", opacity: 0.7,
+                backgroundColor: "#00C2B2", opacity: 0.7,
                 animation: "navPing 1.5s cubic-bezier(0,0,0.2,1) infinite",
               }} />
-              <span style={{ position: "relative", display: "inline-flex", width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#00A99D" }} />
+              <span style={{ position: "relative", display: "inline-flex", width: "9px", height: "9px", borderRadius: "50%", backgroundColor: "#00C2B2" }} />
             </span>
+            <span style={{ color: "rgba(255,255,255,0.92)", fontSize: "12.5px", fontWeight: 500, whiteSpace: "nowrap" }}>
+              Infrastructure Monitoring: <span style={{ color: "#00C2B2", fontWeight: 600 }}>Operational</span>
+            </span>
+          </div>
+
+          {/* Network */}
+          <div className="nav-topbar-divider" style={{ width: "1px", height: "18px", backgroundColor: "rgba(255,255,255,0.2)", margin: "0 18px", flexShrink: 0 }} />
+          <div className="nav-topbar-network" style={{ alignItems: "center", gap: "8px", flexShrink: 0 }}>
+            <Globe size={16} color="#00C2B2" style={{ flexShrink: 0 }} />
+            <span style={{ color: "rgba(255,255,255,0.92)", fontSize: "12.5px", fontWeight: 500, whiteSpace: "nowrap" }}>
+              Global Medicine Availability Network
+            </span>
+          </div>
+
+          {/* Join */}
+          <div className="nav-topbar-join-divider" style={{ width: "1px", height: "18px", backgroundColor: "rgba(255,255,255,0.2)", margin: "0 18px", flexShrink: 0 }} />
+          <Link href="/join-the-network/" className="nav-topbar-join" style={{
+            alignItems: "center", gap: "8px", flexShrink: 0, textDecoration: "none",
+            color: "rgba(255,255,255,0.92)", transition: "color 0.15s ease",
+          }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "#00C2B2"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.92)"; }}
+          >
+            <Store size={16} color="#00C2B2" style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: "12.5px", fontWeight: 500, whiteSpace: "nowrap" }}>
+              Join Our Pharmacy Network
+            </span>
+          </Link>
+
+          {/* Emergency */}
+          <div className="nav-topbar-emergency-divider" style={{ width: "1px", height: "18px", backgroundColor: "rgba(255,255,255,0.2)", margin: "0 18px", flexShrink: 0 }} />
+          <div className="nav-topbar-emergency" style={{ alignItems: "center", gap: "8px", flexShrink: 1, minWidth: 0 }}>
+            <ShieldPlus size={16} color="rgba(255,255,255,0.85)" style={{ flexShrink: 0 }} />
             <span style={{
-              color: "#00A99D", fontSize: "11.5px", fontWeight: 600, whiteSpace: "nowrap",
-              overflow: "hidden", textOverflow: "ellipsis",
+              color: "rgba(255,255,255,0.85)", fontSize: "11.5px", textDecoration: "underline",
+              textUnderlineOffset: "2px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
             }}>
-              Infrastructure monitoring active
+              For medical emergencies, contact your local emergency services.
             </span>
           </div>
-
-          <div className="nav-topbar-divider" style={{ width: "1px", height: "14px", backgroundColor: "rgba(255,255,255,0.18)", margin: "0 14px", flexShrink: 0 }} />
-
-          <div style={{ display: "flex", alignItems: "center", gap: "7px", flexShrink: 0 }}>
-            <USFlag />
-            <span className="nav-topbar-flag-text" style={{ color: "rgba(255,255,255,0.88)", fontSize: "11.5px", fontWeight: 500, whiteSpace: "nowrap" }}>
-              United States — Beta Launch
-            </span>
-          </div>
-
-          <div style={{ flex: 1, minWidth: "8px" }} />
-
-          <span className="nav-topbar-emergency" style={{
-            color: "rgba(255,255,255,0.55)", fontSize: "11.5px", textAlign: "right",
-            flexShrink: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-          }}>
-            For emergencies, call local emergency services. ZoikoMeds does not provide medical advice.
-          </span>
         </div>
       </div>
 
@@ -303,7 +305,7 @@ export default function Navbar() {
         }} />
 
         <div className="nav-container" style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 16px" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "64px", gap: "12px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: "76px", gap: "12px" }}>
 
             {/* Logo */}
             <Link href="/" style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0, transition: "transform 0.2s ease" }}
@@ -332,26 +334,26 @@ export default function Navbar() {
                   {!item.dropdown ? (
                     <Link href={item.href!} className="nav-link-underline" style={{
                       display: "flex", alignItems: "center",
-                      padding: "8px 12px", borderRadius: "8px",
-                      fontSize: "14px", fontWeight: 500, textDecoration: "none",
+                      padding: "8px 14px", borderRadius: "8px",
+                      fontSize: "15px", fontWeight: 600, textDecoration: "none",
                       fontFamily: "var(--font-jakarta), sans-serif",
-                      color: "#374151", whiteSpace: "nowrap",
+                      color: "#16265C", whiteSpace: "nowrap",
                       transition: "color 0.15s ease, background 0.15s ease",
                     }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "#1E2F6E"; }}
-                      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "#374151"; }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = "#00A99D"; }}
+                      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = "#16265C"; }}
                     >
                       {item.label}
                     </Link>
                   ) : item.href ? (
                     /* Clickable link that also has a dropdown */
                     <Link href={item.href} className="nav-link-underline" data-active={activeDropdown === item.label} style={{
-                      display: "flex", alignItems: "center", gap: "4px",
-                      padding: "8px 12px", borderRadius: "8px",
-                      fontSize: "14px", fontWeight: 500, textDecoration: "none", cursor: "pointer",
+                      display: "flex", alignItems: "center", gap: "6px",
+                      padding: "8px 14px", borderRadius: "8px",
+                      fontSize: "15px", fontWeight: 600, textDecoration: "none", cursor: "pointer",
                       fontFamily: "var(--font-jakarta), sans-serif", whiteSpace: "nowrap",
                       backgroundColor: activeDropdown === item.label ? "#F0F4FF" : "transparent",
-                      color: activeDropdown === item.label ? "#1E2F6E" : "#374151",
+                      color: activeDropdown === item.label ? "#00A99D" : "#16265C",
                       transition: "all 0.15s ease",
                     }}>
                       {item.label}
@@ -360,12 +362,12 @@ export default function Navbar() {
                   ) : (
                     /* Button with dropdown, no direct link */
                     <button className="nav-link-underline" data-active={activeDropdown === item.label} style={{
-                      display: "flex", alignItems: "center", gap: "4px",
-                      padding: "8px 12px", borderRadius: "8px", border: "none",
-                      fontSize: "14px", fontWeight: 500, cursor: "pointer", whiteSpace: "nowrap",
+                      display: "flex", alignItems: "center", gap: "6px",
+                      padding: "8px 14px", borderRadius: "8px", border: "none",
+                      fontSize: "15px", fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap",
                       fontFamily: "var(--font-jakarta), sans-serif",
                       backgroundColor: activeDropdown === item.label ? "#F0F4FF" : "transparent",
-                      color: activeDropdown === item.label ? "#1E2F6E" : "#374151",
+                      color: activeDropdown === item.label ? "#00A99D" : "#16265C",
                       transition: "all 0.15s ease",
                     }}>
                       {item.label}
@@ -418,48 +420,51 @@ export default function Navbar() {
             </nav>
 
             {/* Desktop CTAs */}
-            <div className="nav-desktop" style={{ alignItems: "center", gap: "10px", flexShrink: 0 }}>
+            <div className="nav-desktop" style={{ alignItems: "center", gap: "14px", flexShrink: 0 }}>
               <Link href={appUrl("/login")} style={{
-                fontSize: "13.5px", fontWeight: 600, color: "#374151",
-                padding: "8px 16px", borderRadius: "999px", textDecoration: "none",
-                transition: "all 0.18s ease", border: "1.5px solid #e5e7eb", whiteSpace: "nowrap",
+                display: "flex", alignItems: "center", gap: "8px",
+                fontSize: "15px", fontWeight: 600, color: "#16265C",
+                padding: "10px 18px", borderRadius: "10px", textDecoration: "none",
+                transition: "all 0.18s ease", border: "1.5px solid #00A99D", whiteSpace: "nowrap",
+                fontFamily: "var(--font-jakarta), sans-serif",
               }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#F0F4FF"; (e.currentTarget as HTMLElement).style.color = "#1E2F6E"; (e.currentTarget as HTMLElement).style.borderColor = "#1E2F6E"; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"; (e.currentTarget as HTMLElement).style.color = "#374151"; (e.currentTarget as HTMLElement).style.borderColor = "#e5e7eb"; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#E6F7F5"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "transparent"; }}
               >
+                <UserRound size={18} color="#00A99D" />
                 Sign In
               </Link>
-              <Link href="/request-a-briefing/" style={{
+              <Link href={appUrl("/register")} style={{
                 display: "flex", alignItems: "center", gap: "8px",
-                backgroundColor: "#00A99D", color: "white",
-                fontSize: "13.5px", fontWeight: 600,
-                padding: "10px 20px", borderRadius: "999px", textDecoration: "none",
-                boxShadow: "0 2px 10px rgba(0,169,157,0.32)",
+                background: "linear-gradient(135deg, #00A99D 0%, #008577 100%)", color: "white",
+                fontSize: "15px", fontWeight: 600,
+                padding: "11px 22px", borderRadius: "10px", textDecoration: "none",
+                boxShadow: "0 4px 14px rgba(0,133,119,0.32)",
                 transition: "all 0.2s cubic-bezier(0.4,0,0.2,1)", whiteSpace: "nowrap",
                 fontFamily: "var(--font-jakarta), sans-serif",
               }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#019186"; (e.currentTarget as HTMLElement).style.boxShadow = "0 6px 20px rgba(0,169,157,0.45)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#00A99D"; (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 10px rgba(0,169,157,0.32)"; (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 22px rgba(0,133,119,0.45)"; (e.currentTarget as HTMLElement).style.transform = "translateY(-2px)"; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = "0 4px 14px rgba(0,133,119,0.32)"; (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; }}
               >
-                <Phone size={14} />
-                Request a Briefing
+                Get Started
+                <ArrowRight size={17} />
               </Link>
             </div>
 
             {/* Tablet compact CTA (icon-only, between mobile and desktop) */}
             <div className="nav-tablet-ctas" style={{ alignItems: "center", gap: "8px", flexShrink: 0 }}>
-              <Link href="/request-a-briefing/" aria-label="Request a Briefing" style={{
+              <Link href={appUrl("/register")} aria-label="Get Started" style={{
                 display: "flex", alignItems: "center", justifyContent: "center",
                 width: "40px", height: "40px",
                 backgroundColor: "#00A99D", color: "white",
-                borderRadius: "50%", textDecoration: "none",
+                borderRadius: "10px", textDecoration: "none",
                 boxShadow: "0 2px 10px rgba(0,169,157,0.32)",
                 transition: "all 0.2s ease",
               }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#019186"; (e.currentTarget as HTMLElement).style.transform = "scale(1.06)"; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#00A99D"; (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
               >
-                <Phone size={16} />
+                <ArrowRight size={18} />
               </Link>
             </div>
 
@@ -540,21 +545,22 @@ export default function Navbar() {
               </div>
             ))}
             <div style={{ display: "flex", flexDirection: "column", gap: "12px", paddingTop: "18px" }}>
-              <Link href={appUrl("/login")} style={{ textAlign: "center", padding: "12px", fontSize: "14px", fontWeight: 600, color: "#1E2F6E", border: "1.5px solid #1E2F6E", borderRadius: "999px", textDecoration: "none", transition: "background 0.15s ease" }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "#F0F4FF"; }}
+              <Link href={appUrl("/login")} style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "12px", fontSize: "14px", fontWeight: 600, color: "#16265C", border: "1.5px solid #00A99D", borderRadius: "10px", textDecoration: "none", transition: "background 0.15s ease" }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "#E6F7F5"; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}
-                onClick={() => setMobileOpen(false)}>Sign In</Link>
-              <Link href="/request-a-briefing/" style={{
+                onClick={() => setMobileOpen(false)}>
+                <UserRound size={16} color="#00A99D" />
+                Sign In
+              </Link>
+              <Link href={appUrl("/register")} style={{
                 display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
                 textAlign: "center", padding: "12px", fontSize: "14px", fontWeight: 600, color: "white",
-                backgroundColor: "#00A99D", borderRadius: "999px", textDecoration: "none",
-                boxShadow: "0 2px 10px rgba(0,169,157,0.32)", transition: "background 0.15s ease",
+                background: "linear-gradient(135deg, #00A99D 0%, #008577 100%)", borderRadius: "10px", textDecoration: "none",
+                boxShadow: "0 4px 14px rgba(0,133,119,0.32)",
               }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#019186"; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = "#00A99D"; }}
                 onClick={() => setMobileOpen(false)}>
-                <Phone size={15} />
-                Request a Briefing
+                Get Started
+                <ArrowRight size={16} />
               </Link>
             </div>
             <p style={{ marginTop: "16px", fontSize: "11px", color: "#9ca3af", lineHeight: 1.5, textAlign: "center" }}>
@@ -564,7 +570,7 @@ export default function Navbar() {
         </div>
       </header>
 
-      {scrolled && <div style={{ height: "66px" }} />}
+      {scrolled && <div style={{ height: "78px" }} />}
     </>
   );
 }
