@@ -23,16 +23,30 @@ function createConsoleTelemetry(): Telemetry {
 
 let telemetry: Telemetry = createNoopTelemetry();
 
+/**
+ * Analytics & Performance consent gate. Optional technologies default to OFF
+ * (deny-by-default per the Group Global Cookie Consent & Tracking Standard §3),
+ * so no analytics event is emitted until the visitor opts in through the Zoi
+ * cookie preferences. Withdrawing consent stops emission immediately.
+ */
+let analyticsConsent = false;
+
+export function setAnalyticsConsent(granted: boolean): void {
+  analyticsConsent = granted;
+}
+
 export function configureTelemetry(impl: Telemetry): void {
   telemetry = impl;
 }
 
 export function trackEvent(name: string, properties?: Record<string, string | number | boolean>): void {
+  if (!analyticsConsent) return;
   const sanitizedProps = sanitizeTelemetryProperties(properties);
   telemetry.track({ name, properties: sanitizedProps });
 }
 
 export function trackPageView(page: string): void {
+  if (!analyticsConsent) return;
   telemetry.pageView(page);
 }
 

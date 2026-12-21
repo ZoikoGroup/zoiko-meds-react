@@ -4,7 +4,7 @@ import { useZoi } from "./ZoiProvider";
 import { t } from "./i18n";
 
 export default function ZoiHeader() {
-  const { state, closePanel, startNewConversation, toggleHistoryView } = useZoi();
+  const { state, closePanel, startNewConversation, toggleHistoryView, openCookieManager } = useZoi();
 
   const isHistoryView = state.viewMode === "history";
 
@@ -67,6 +67,36 @@ export default function ZoiHeader() {
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}>
+        {/* Cookie / Privacy Preferences (persistent control, Cookie Standard §2) */}
+        <button
+          onClick={openCookieManager}
+          aria-label="Cookie settings"
+          title="Cookie settings"
+          style={{
+            ...btnBaseStyle,
+            background: state.consentManagerOpen ? "#E6F4F1" : "#FFFFFF",
+            borderColor: state.consentManagerOpen ? "#008882" : "#E2E8F0",
+            color: state.consentManagerOpen ? "#008882" : "#64748B",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = "#E6F4F1";
+            e.currentTarget.style.borderColor = "#008882";
+            e.currentTarget.style.color = "#008882";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = state.consentManagerOpen ? "#E6F4F1" : "#FFFFFF";
+            e.currentTarget.style.borderColor = state.consentManagerOpen ? "#008882" : "#E2E8F0";
+            e.currentTarget.style.color = state.consentManagerOpen ? "#008882" : "#64748B";
+          }}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5Z" />
+            <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
+            <circle cx="14" cy="15" r="1" fill="currentColor" stroke="none" />
+            <circle cx="15" cy="9" r="1" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+
         {/* New Conversation Button (+ icon) */}
         <button
           onClick={startNewConversation}
