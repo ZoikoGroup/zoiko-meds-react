@@ -4,7 +4,16 @@ import { createContext, useContext, useReducer, useCallback, useEffect, type Rea
 import type { Message, Persona, PanelView, ZoiPageContext, ZoiError, ViewMode, ChatSession } from "./types";
 import { PAGE_CONFIGS } from "./types";
 import { GREETING_MESSAGE, generatePersonaResponse, submitEscalationApi, resetLowConfidenceCount } from "./mockAiService";
-import { trackEvent, initTelemetry } from "./telemetry";
+import { trackEvent, initTelemetry, setAnalyticsConsent } from "./telemetry";
+import {
+  type ConsentPreferences,
+  type ConsentState,
+  DENIED_PREFERENCES,
+  GRANTED_PREFERENCES,
+  readConsent,
+  resolveConsent,
+  writeConsent,
+} from "@/lib/zoi/consent";
 
 interface AuditEntry {
   timestamp: number;
@@ -28,6 +37,11 @@ interface ZoiState {
   viewMode: ViewMode;
   savedSessions: ChatSession[];
   activeSessionId: string;
+  // Cookie / tracking consent for the Zoi panel (deny-by-default until resolved on mount).
+  consentState: ConsentState;
+  cookiePrefs: ConsentPreferences;
+  consentHydrated: boolean;
+  consentManagerOpen: boolean;
 }
 
 type ZoiAction =
@@ -49,7 +63,9 @@ type ZoiAction =
   | { type: "SET_SAVED_SESSIONS"; sessions: ChatSession[] }
   | { type: "SET_ACTIVE_SESSION_ID"; id: string }
   | { type: "LOAD_SESSION"; session: ChatSession }
-  | { type: "TOGGLE_SAVE_SESSION"; sessionId: string };
+  | { type: "TOGGLE_SAVE_SESSION"; sessionId: string }
+  | { type: "SET_COOKIE_CONSENT"; consentState: ConsentState; cookiePrefs: ConsentPreferences; hydrated?: boolean }
+  | { type: "SET_CONSENT_MANAGER"; open: boolean };
 
 function zoiReducer(state: ZoiState, action: ZoiAction): ZoiState {
   switch (action.type) {
@@ -57,7 +73,7 @@ function zoiReducer(state: ZoiState, action: ZoiAction): ZoiState {
       const updated = state.savedSessions.map((s) =>
         s.id === action.sessionId ? { ...s, isExplicitlySaved: !s.isExplicitlySaved } : s
       );
-      if (typeof window !== "undefined") {
+      if (typeof window !== "undefined" && state.cookiePrefs.functional) {
         try {
           localStorage.setItem("zoi_chat_history", JSON.stringify(updated));
         } catch { }
@@ -103,7 +119,10 @@ function zoiReducer(state: ZoiState, action: ZoiAction): ZoiState {
           ...state.savedSessions.filter((s) => s.id !== currentSession.id),
         ];
 
-        if (typeof window !== "undefined") {
+        // Functional & Preferences storage: only persist once the visitor has
+        // consented. Without it the conversation still works for this visit but
+        // is not remembered (deny-by-default, Cookie Standard §3).
+        if (typeof window !== "undefined" && state.cookiePrefs.functional) {
           try {
             localStorage.setItem("zoi_chat_history", JSON.stringify(updatedSessions));
             sessionStorage.setItem(
@@ -134,6 +153,15 @@ function zoiReducer(state: ZoiState, action: ZoiAction): ZoiState {
       return { ...state, streamedContent: "" };
     case "SET_CONSENT":
       return { ...state, consentGiven: action.consentGiven };
+    case "SET_COOKIE_CONSENT":
+      return {
+        ...state,
+        consentState: action.consentState,
+        cookiePrefs: action.cookiePrefs,
+        consentHydrated: action.hydrated ?? true,
+      };
+    case "SET_CONSENT_MANAGER":
+      return { ...state, consentManagerOpen: action.open };
     case "SET_ERROR":
       return { ...state, error: action.error };
     case "SET_ESCALATION_REFERENCE":
@@ -208,6 +236,10 @@ const initialState: ZoiState = {
   viewMode: "chat",
   savedSessions: [],
   activeSessionId: "session-init",
+  consentState: "unknown",
+  cookiePrefs: { ...DENIED_PREFERENCES },
+  consentHydrated: false,
+  consentManagerOpen: false,
 };
 
 interface ZoiContextValue {
@@ -229,6 +261,11 @@ interface ZoiContextValue {
   deleteSession: (sessionId: string) => void;
   clearAllHistory: () => void;
   toggleSaveSession: (sessionId: string) => void;
+  applyCookieConsent: (prefs: ConsentPreferences) => void;
+  acceptAllCookies: () => void;
+  rejectAllCookies: () => void;
+  openCookieManager: () => void;
+  closeCookieManager: () => void;
 }
 
 const ZoiContext = createContext<ZoiContextValue | null>(null);
@@ -252,9 +289,24 @@ function addAudit(
 export function ZoiProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(zoiReducer, initialState);
 
-  // Hydrate session history from sessionStorage on client mount
+  // Resolve cookie / tracking consent first, then hydrate stored conversation
+  // only if Functional & Preferences storage is allowed. Deny-by-default means an
+  // unknown, expired or invalid record leaves optional technologies off and reads
+  // nothing back (Cookie Standard §3).
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    const resolved = resolveConsent(readConsent());
+    setAnalyticsConsent(resolved.analytics);
+    dispatch({
+      type: "SET_COOKIE_CONSENT",
+      consentState: resolved.state,
+      cookiePrefs: { functional: resolved.functional, analytics: resolved.analytics },
+      hydrated: true,
+    });
+
+    if (!resolved.functional) return;
+
     try {
       const saved = sessionStorage.getItem("zoi_session");
       if (saved) {
@@ -267,6 +319,18 @@ export function ZoiProvider({ children }: { children: ReactNode }) {
             personaSet: !!parsed.personaSet,
             activeSessionId: parsed.activeSessionId,
           });
+        }
+      }
+    } catch {
+      // Ignore storage read/parse error
+    }
+
+    try {
+      const historyStr = localStorage.getItem("zoi_chat_history");
+      if (historyStr) {
+        const parsed = JSON.parse(historyStr);
+        if (Array.isArray(parsed)) {
+          dispatch({ type: "SET_SAVED_SESSIONS", sessions: parsed });
         }
       }
     } catch {
@@ -722,19 +786,70 @@ export function ZoiProvider({ children }: { children: ReactNode }) {
     });
   }, [state.consentGiven, state.persona, state.messages]);
 
-  // Load saved history from localStorage on mount
-  useEffect(() => {
+  const applyCookieConsent = useCallback((prefs: ConsentPreferences) => {
+    const receipt = writeConsent(prefs, "en");
+    setAnalyticsConsent(receipt.preferences.analytics);
+    dispatch({ type: "SET_COOKIE_CONSENT", consentState: receipt.state, cookiePrefs: receipt.preferences });
+    dispatch({ type: "SET_CONSENT_MANAGER", open: false });
+    addAudit(dispatch, "cookie_consent_set", {
+      state: receipt.state,
+      functional: receipt.preferences.functional,
+      analytics: receipt.preferences.analytics,
+      policyVersion: receipt.policyVersion,
+      interfaceVersion: receipt.interfaceVersion,
+    });
+
     if (typeof window === "undefined") return;
-    try {
-      const historyStr = localStorage.getItem("zoi_chat_history");
-      if (historyStr) {
-        const parsed = JSON.parse(historyStr);
-        if (Array.isArray(parsed)) {
-          dispatch({ type: "SET_SAVED_SESSIONS", sessions: parsed });
+
+    if (receipt.preferences.functional) {
+      // Consent to remember now granted: persist the in-progress conversation so
+      // the choice takes effect immediately, not only from the next message.
+      try {
+        if (state.messages.some((m) => m.role === "user")) {
+          const firstQuery = state.messages.find((m) => m.role === "user")?.content ?? "Medicine inquiry";
+          const title = firstQuery.length > 35 ? firstQuery.substring(0, 35) + "..." : firstQuery;
+          const sessionId =
+            state.activeSessionId && state.activeSessionId !== "session-init"
+              ? state.activeSessionId
+              : crypto.randomUUID();
+          const existing = state.savedSessions.find((s) => s.id === sessionId);
+          const session: ChatSession = {
+            id: sessionId,
+            title,
+            createdAt: existing ? existing.createdAt : Date.now(),
+            messages: state.messages,
+            persona: state.persona,
+          };
+          const updated = [session, ...state.savedSessions.filter((s) => s.id !== sessionId)];
+          localStorage.setItem("zoi_chat_history", JSON.stringify(updated));
+          sessionStorage.setItem(
+            "zoi_session",
+            JSON.stringify({
+              messages: state.messages,
+              persona: state.persona,
+              personaSet: state.personaSet,
+              activeSessionId: sessionId,
+            })
+          );
+          dispatch({ type: "SET_SAVED_SESSIONS", sessions: updated });
+          dispatch({ type: "SET_ACTIVE_SESSION_ID", id: sessionId });
         }
+      } catch {
+        // Storage unavailable — the choice still applies in memory for this visit.
       }
-    } catch { }
-  }, []);
+    } else {
+      // Refusal or withdrawal of Functional & Preferences storage: stop new
+      // collection and clear controllable optional storage immediately (§3).
+      try { localStorage.removeItem("zoi_chat_history"); } catch { }
+      try { sessionStorage.removeItem("zoi_session"); } catch { }
+      dispatch({ type: "SET_SAVED_SESSIONS", sessions: [] });
+    }
+  }, [state.messages, state.persona, state.personaSet, state.activeSessionId, state.savedSessions]);
+
+  const acceptAllCookies = useCallback(() => applyCookieConsent(GRANTED_PREFERENCES), [applyCookieConsent]);
+  const rejectAllCookies = useCallback(() => applyCookieConsent(DENIED_PREFERENCES), [applyCookieConsent]);
+  const openCookieManager = useCallback(() => dispatch({ type: "SET_CONSENT_MANAGER", open: true }), []);
+  const closeCookieManager = useCallback(() => dispatch({ type: "SET_CONSENT_MANAGER", open: false }), []);
 
   const startNewConversation = useCallback(() => {
     const userMsgs = state.messages.filter((m) => m.role === "user");
@@ -751,16 +866,18 @@ export function ZoiProvider({ children }: { children: ReactNode }) {
 
       const updated = [currentSession, ...state.savedSessions.filter((s) => s.id !== currentSession.id)];
       dispatch({ type: "SET_SAVED_SESSIONS", sessions: updated });
-      try {
-        localStorage.setItem("zoi_chat_history", JSON.stringify(updated));
-      } catch { }
+      if (state.cookiePrefs.functional) {
+        try {
+          localStorage.setItem("zoi_chat_history", JSON.stringify(updated));
+        } catch { }
+      }
     }
 
     const newId = crypto.randomUUID();
     dispatch({ type: "SET_ACTIVE_SESSION_ID", id: newId });
     dispatch({ type: "RESET_SESSION" });
     dispatch({ type: "SET_VIEW_MODE", mode: "chat" });
-  }, [state.messages, state.persona, state.activeSessionId, state.savedSessions]);
+  }, [state.messages, state.persona, state.activeSessionId, state.savedSessions, state.cookiePrefs.functional]);
 
   const toggleHistoryView = useCallback((show?: boolean) => {
     dispatch({
@@ -779,10 +896,12 @@ export function ZoiProvider({ children }: { children: ReactNode }) {
   const deleteSession = useCallback((sessionId: string) => {
     const updated = state.savedSessions.filter((s) => s.id !== sessionId);
     dispatch({ type: "SET_SAVED_SESSIONS", sessions: updated });
-    try {
-      localStorage.setItem("zoi_chat_history", JSON.stringify(updated));
-    } catch { }
-  }, [state.savedSessions]);
+    if (state.cookiePrefs.functional) {
+      try {
+        localStorage.setItem("zoi_chat_history", JSON.stringify(updated));
+      } catch { }
+    }
+  }, [state.savedSessions, state.cookiePrefs.functional]);
 
   const clearAllHistory = useCallback(() => {
     dispatch({ type: "SET_SAVED_SESSIONS", sessions: [] });
@@ -816,6 +935,11 @@ export function ZoiProvider({ children }: { children: ReactNode }) {
         deleteSession,
         clearAllHistory,
         toggleSaveSession,
+        applyCookieConsent,
+        acceptAllCookies,
+        rejectAllCookies,
+        openCookieManager,
+        closeCookieManager,
       }}
     >
       {children}

@@ -5,6 +5,7 @@ export { default as ZoiPanel } from "./ZoiPanel";
 export { default as ZoiHeader } from "./ZoiHeader";
 export { default as ZoiViewport } from "./ZoiViewport";
 export { default as ZoiComposer } from "./ZoiComposer";
+export { default as ZoiConsent } from "./ZoiConsent";
 export { default as AvailabilityCard } from "./AvailabilityCard";
 export { default as ChipRow } from "./ChipRow";
 export { default as EscalationForm } from "./EscalationForm";
