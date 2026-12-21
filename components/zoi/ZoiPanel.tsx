@@ -7,6 +7,7 @@ import ZoiHeader from "./ZoiHeader";
 import ZoiViewport from "./ZoiViewport";
 import ZoiComposer from "./ZoiComposer";
 import ZoiHistoryView from "./ZoiHistoryView";
+import ZoiConsent from "./ZoiConsent";
 import { t } from "./i18n";
 
 export default function ZoiPanel() {
@@ -159,12 +160,19 @@ export default function ZoiPanel() {
 
         <ZoiHeader />
 
-        {state.viewMode === "history" ? (
-          <ZoiHistoryView />
+        {state.consentManagerOpen ? (
+          <ZoiConsent />
         ) : (
           <>
-            <ZoiViewport />
-            <ZoiComposer />
+            <ZoiConsent />
+            {state.viewMode === "history" ? (
+              <ZoiHistoryView />
+            ) : (
+              <>
+                <ZoiViewport />
+                <ZoiComposer />
+              </>
+            )}
           </>
         )}
       </div>
