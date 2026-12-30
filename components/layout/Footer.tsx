@@ -2,20 +2,32 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Shield, BadgeCheck, Lock, Info } from "lucide-react";
+import { Inter } from "next/font/google";
+import {
+  Activity,
+  ArrowRight,
+  CircleCheck,
+  Globe,
+  Info,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { useTranslation } from "@/components/language/LocaleProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
-import type { Translator } from "@/lib/i18n/translate";
 
-function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
+const inter = Inter({ subsets: ["latin"] });
+
+type IconProps = React.SVGProps<SVGSVGElement>;
+
+function FacebookIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M22 12.06C22 6.51 17.52 2 12 2S2 6.51 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.89h2.78l-.44 2.91h-2.34V22c4.78-.76 8.44-4.92 8.44-9.94Z" />
+      <path d="M13.5 22v-8.2h2.77l.42-3.22H13.5V8.53c0-.93.26-1.57 1.6-1.57h1.7V4.08c-.3-.04-1.31-.13-2.49-.13-2.47 0-4.16 1.51-4.16 4.27v2.37H7.36v3.21h2.79V22h3.35Z" />
     </svg>
   );
 }
 
-function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
+function LinkedinIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
       <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.15 1.45-2.15 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.25 2.36 4.25 5.43v6.31ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z" />
@@ -23,9 +35,15 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
+function InstagramIcon(props: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      {...props}
+    >
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
@@ -33,7 +51,7 @@ function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function TwitterXIcon(props: React.SVGProps<SVGSVGElement>) {
+function TwitterXIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
       <path d="M18.9 2H22l-7.4 8.46L23.3 22h-6.9l-5.4-6.7L4.8 22H1.6l7.9-9.03L1 2h7.06l4.9 6.13L18.9 2Zm-1.2 18h1.9L7.4 3.9H5.36L17.7 20Z" />
@@ -41,7 +59,7 @@ function TwitterXIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function YoutubeIcon(props: React.SVGProps<SVGSVGElement>) {
+function YoutubeIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
       <path d="M22 12.06c0-1.9-.15-3.05-.44-4.14a2.94 2.94 0 0 0-2.06-2.06C18.24 5.5 12 5.5 12 5.5s-6.24 0-7.5.36a2.94 2.94 0 0 0-2.06 2.06C2.15 9.01 2 10.16 2 12.06c0 1.9.15 3.06.44 4.15a2.94 2.94 0 0 0 2.06 2.05c1.26.37 7.5.37 7.5.37s6.24 0 7.5-.37a2.94 2.94 0 0 0 2.06-2.05c.29-1.09.44-2.25.44-4.15Zm-11.75 2.9V9.16l5.15 2.9-5.15 2.9Z" />
@@ -49,7 +67,7 @@ function YoutubeIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-function PinterestIcon(props: React.SVGProps<SVGSVGElement>) {
+function PinterestIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
       <path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.63 7.86 6.35 9.33-.09-.79-.17-2.01.04-2.88.19-.79 1.22-5.03 1.22-5.03s-.31-.62-.31-1.54c0-1.44.84-2.52 1.87-2.52.88 0 1.31.66 1.31 1.45 0 .88-.56 2.2-.85 3.42-.24 1.02.51 1.86 1.52 1.86 1.82 0 3.05-2.34 3.05-5.11 0-2.11-1.42-3.68-4-3.68-2.92 0-4.74 2.18-4.74 4.61 0 .84.25 1.43.63 1.89.18.21.2.3.14.54-.05.18-.16.63-.2.8-.07.26-.27.35-.5.25-1.39-.57-2.04-2.09-2.04-3.8 0-2.83 2.38-6.22 7.11-6.22 3.8 0 6.3 2.75 6.3 5.7 0 3.9-2.17 6.82-5.37 6.82-1.07 0-2.09-.58-2.43-1.24 0 0-.58 2.28-.7 2.72-.21.77-.63 1.54-1.01 2.15A10 10 0 1 0 12 2Z" />
@@ -58,263 +76,472 @@ function PinterestIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 const socialLinks = [
-  { label: "Facebook", href: "https://www.facebook.com/zoikomeds/", icon: FacebookIcon },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/zoiko-meds/", icon: LinkedinIcon },
-  { label: "Instagram", href: "https://www.instagram.com/zoikomeds/", icon: InstagramIcon },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/zoikomeds/",
+    icon: FacebookIcon,
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/zoiko-meds/",
+    icon: LinkedinIcon,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/zoikomeds/",
+    icon: InstagramIcon,
+  },
   { label: "Twitter", href: "https://x.com/ZoikoMeds", icon: TwitterXIcon },
-  { label: "YouTube", href: "https://www.youtube.com/@ZoikoMeds", icon: YoutubeIcon },
-  { label: "Pinterest", href: "https://www.pinterest.com/zoikomeds/", icon: PinterestIcon },
+  {
+    label: "YouTube",
+    href: "https://www.youtube.com/@ZoikoMeds",
+    icon: YoutubeIcon,
+  },
+  {
+    label: "Pinterest",
+    href: "https://www.pinterest.com/zoikomeds/",
+    icon: PinterestIcon,
+  },
 ];
 
-interface FooterLink {
-  key: MessageKey;
-  href: string;
-}
+/* [design text, href, existing translation key] */
+type Item = [text: string, href: string, key?: MessageKey];
 
-const platformLinks: FooterLink[] = [
-  { key: "footer.platform.search", href: "/searchmed/" },
-  { key: "footer.platform.createAccount", href: "/register" },
-  { key: "footer.platform.savedSearches", href: "/saved-searches/" },
-  { key: "footer.platform.alerts", href: "/availability-alert/" },
-  { key: "footer.platform.caregiver", href: "/caregiver-access/" },
-  { key: "footer.platform.confidence", href: "/availability-confidence/" },
+const columns: { title: string; titleKey?: MessageKey; links: Item[] }[] = [
+  {
+    title: "Platform",
+    titleKey: "footer.columns.platform",
+    links: [
+      ["Platform Overview", "/overview/"],
+      ["Features", "/features/"],
+      ["Security & Trust", "/security/"],
+      ["Integrations", "/integrations/"],
+      [
+        "Availability Confidence",
+        "/availability-confidence/",
+        "footer.platform.confidence",
+      ],
+    ],
+  },
+  {
+    title: "Patients & Caregivers",
+    links: [
+      ["Medicine Search", "/searchmed/", "footer.platform.search"],
+      ["Create Free Account", "/register", "footer.platform.createAccount"],
+      ["Patient Portal", "/patient-portal/"],
+      ["Saved Searches", "/saved-searches/", "footer.platform.savedSearches"],
+      ["Availability Alerts", "/availability-alert/", "footer.platform.alerts"],
+      ["Caregiver Access", "/caregiver-access/", "footer.platform.caregiver"],
+      ["Prescriptions", "/prescriptions/"],
+      ["Appointments", "/appointments/"],
+    ],
+  },
+  {
+    title: "Pharmacies",
+    titleKey: "footer.columns.pharmacies",
+    links: [
+      ["Join the Network", "/join-the-network/", "footer.pharmacies.join"],
+      ["Pharmacy Portal", "/pharmacy-portal/", "footer.pharmacies.portal"],
+      [
+        "Verification Standards",
+        "/verification/",
+        "footer.pharmacies.verification",
+      ],
+      [
+        "Inventory Upload & Data Options",
+        "/inventory-upload/",
+        "footer.pharmacies.inventory",
+      ],
+      [
+        "Confirmation Requests",
+        "/confirmation-requests/",
+        "footer.pharmacies.confirmations",
+      ],
+      ["Plans & Pricing", "/pricing/"],
+      ["Pharmacy Support", "/pharmacy-support/", "footer.pharmacies.support"],
+    ],
+  },
+  {
+    title: "Healthcare Providers",
+    titleKey: "footer.columns.providers",
+    links: [
+      ["Provider Overview", "/provider-overview/", "footer.providers.overview"],
+      [
+        "Patient Support Workflows",
+        "/patient-support/",
+        "footer.providers.patientSupport",
+      ],
+      ["Care Team Access", "/care-team-access/", "footer.providers.careTeam"],
+      [
+        "Availability Signals",
+        "/availability-signals/",
+        "footer.providers.signals",
+      ],
+      ["Referral Guidance", "/referral-guidance/", "footer.providers.referral"],
+      ["Provider Support", "/provider-support/", "footer.providers.support"],
+    ],
+  },
+  {
+    title: "Enterprise",
+    titleKey: "footer.columns.enterprise",
+    links: [
+      [
+        "Enterprise Solutions",
+        "/enterprise-solutions/",
+        "footer.enterprise.solutions",
+      ],
+      ["Hospital Systems", "/hospital-systems/"],
+      ["Clinic Networks", "/clinic-networks/"],
+      ["Health Systems", "/health-systems/", "footer.enterprise.healthSystems"],
+      [
+        "Government & Public Health",
+        "/government-public-health/",
+        "footer.enterprise.government",
+      ],
+      ["API Access", "/api-access/"],
+    ],
+  },
+  {
+    title: "Intelligence",
+    links: [
+      ["Analytics", "/analytics/"],
+      ["AI Insights", "/ai-insights/"],
+      ["Reports", "/reports/"],
+      [
+        "ZoikoSignal™ Intelligence",
+        "/zoikosignal-intelligence/",
+        "footer.enterprise.signal",
+      ],
+      ["ZoikoAvail™ API", "/zoiko-avail-api/", "footer.enterprise.availApi"],
+      ["MediBase™ Data", "/medibase-data/", "footer.enterprise.medibase"],
+    ],
+  },
+  {
+    title: "Company",
+    titleKey: "footer.columns.company",
+    links: [
+      ["About ZoikoMeds", "/about/", "footer.company.about"],
+      ["Zoiko Healthcare", "/zoiko-healthcare/", "footer.company.healthcare"],
+      ["Zoiko Group", "/zoiko-group/", "footer.company.group"],
+      ["Careers", "/careers/", "footer.company.careers"],
+      ["Press", "/press/", "footer.company.press"],
+      ["Contact", "/contact/", "footer.company.contact"],
+    ],
+  },
 ];
 
-const pharmacyLinks: FooterLink[] = [
-  { key: "footer.pharmacies.join", href: "/join-the-network/" },
-  { key: "footer.pharmacies.portal", href: "/pharmacy-portal/" },
-  { key: "footer.pharmacies.verification", href: "/verification/" },
-  { key: "footer.pharmacies.inventory", href: "/inventory-upload/" },
-  { key: "footer.pharmacies.confirmations", href: "/confirmation-requests/" },
-  { key: "footer.pharmacies.support", href: "/pharmacy-support/" },
+const legalLinks: Item[] = [
+  ["Trust Center", "/trust-center/", "footer.legal.trustCenter"],
+  ["Privacy Center", "/privacy-center/", "footer.legal.privacyCenter"],
+  ["Terms of Use", "/terms-of-use/", "footer.legal.terms"],
+  ["Cookie Settings", "/cookie-settings/", "footer.legal.cookies"],
+  [
+    "Medical Disclaimer",
+    "/medical-disclaimer/",
+    "footer.legal.medicalDisclaimer",
+  ],
+  [
+    "Controlled Medicine Policy",
+    "/controlled-medicine-policy/",
+    "footer.legal.controlledMedicine",
+  ],
+  ["Accessibility", "/accessibility/", "footer.legal.accessibility"],
+  ["Compliance", "/verification/", "footer.bottom.compliance"],
 ];
 
-const providerLinks: FooterLink[] = [
-  { key: "footer.providers.overview", href: "/provider-overview/" },
-  { key: "footer.providers.patientSupport", href: "/patient-support/" },
-  { key: "footer.providers.careTeam", href: "/care-team-access/" },
-  { key: "footer.providers.signals", href: "/availability-signals/" },
-  { key: "footer.providers.referral", href: "/referral-guidance/" },
-  { key: "footer.providers.support", href: "/provider-support/" },
+const headquarters = [
+  {
+    title: "Global Headquarters",
+    lines: [
+      "1401 21st Street, Suite R",
+      "Sacramento, CA 95811",
+      "United States",
+    ],
+  },
+  {
+    title: "European Headquarters",
+    lines: [
+      "167-169 Great Portland Street",
+      "5th Floor London W1W 5PF",
+      "United Kingdom",
+    ],
+  },
+  {
+    title: "Pan-Asian Headquarters",
+    lines: [
+      "17, 2nd Floor, 7th Main Road, II Stage",
+      "Hoysala Nagar, Indiranagar,",
+      "Bengaluru North, Bengaluru,",
+      "Karnataka 560038, India",
+    ],
+  },
+  {
+    title: "Pan-African Headquarters",
+    lines: [
+      "9th Floor, 5th Street, Sandhurst",
+      "Sandton, Johannesburg,",
+      "Gauteng 2196, South Africa",
+    ],
+  },
 ];
 
-const enterpriseLinks: FooterLink[] = [
-  { key: "footer.enterprise.solutions", href: "/enterprise-solutions/" },
-  { key: "footer.enterprise.signal", href: "/zoikosignal-intelligence/" },
-  { key: "footer.enterprise.availApi", href: "/zoiko-avail-api/" },
-  { key: "footer.enterprise.medibase", href: "/medibase-data/" },
-  { key: "footer.enterprise.healthSystems", href: "/health-systems/" },
-  { key: "footer.enterprise.government", href: "/government-public-health/" },
+const trustItems = [
+  { text: "Privacy-led search", icon: ShieldCheck },
+  { text: "Pharmacy verification", icon: CircleCheck },
+  { text: "No public exact stock quantities", icon: Lock },
 ];
 
-const trustLinks: FooterLink[] = [
-  { key: "footer.company.about", href: "/about/" },
-  { key: "footer.company.healthcare", href: "/zoiko-healthcare/" },
-  { key: "footer.company.group", href: "/zoiko-group/" },
-  { key: "footer.company.careers", href: "/careers/" },
-  { key: "footer.company.press", href: "/press/" },
-  { key: "footer.company.contact", href: "/contact/" },
-];
+const container = "mx-auto w-full max-w-[1440px] px-5 sm:px-8 xl:px-[68px]";
 
-const legalLinks: FooterLink[] = [
-  { key: "footer.legal.trustCenter", href: "/trust-center/" },
-  { key: "footer.legal.privacyCenter", href: "/privacy-center/" },
-  { key: "footer.legal.terms", href: "/terms-of-use/" },
-  { key: "footer.legal.cookies", href: "/cookie-settings/" },
-  { key: "footer.legal.medicalDisclaimer", href: "/medical-disclaimer/" },
-  { key: "footer.legal.controlledMedicine", href: "/controlled-medicine-policy/" },
-  { key: "footer.legal.accessibility", href: "/accessibility/" },
-];
-
-const bottomLinks: FooterLink[] = [
-  { key: "footer.bottom.privacy", href: "#" },
-  { key: "footer.bottom.terms", href: "#" },
-  { key: "footer.bottom.cookies", href: "#" },
-  { key: "footer.bottom.accessibility", href: "#" },
-  { key: "footer.bottom.compliance", href: "#" },
-];
-
-function FooterColumn({
-  title,
-  links,
-  t,
-}: {
-  title: MessageKey;
-  links: FooterLink[];
-  t: Translator;
-}) {
-  return (
-    <div>
-      <h4 className="mb-4 text-[11px] font-semibold uppercase tracking-wider text-[#00d5be]">
-        {t(title)}
-      </h4>
-      <ul className="space-y-3">
-        {links.map((link) => (
-          <li key={link.key}>
-            <Link
-              href={link.href}
-              className="text-sm text-slate-300 transition-colors hover:text-white"
-            >
-              {t(link.key)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
+const buttonBase =
+  "inline-flex h-[46px] items-center justify-center gap-2.5 rounded-md border border-[#263d8b] px-4 text-sm font-semibold transition-colors";
 
 export default function Footer() {
   const t = useTranslation();
   const year = new Date().getFullYear();
+  const label = (text: string, key?: MessageKey) => (key ? t(key) : text);
 
   return (
-    <footer className="bg-[#0a1733] text-slate-200">
-      {/* Top section */}
-      <div className="mx-auto max-w-7xl px-6 py-10 sm:px-8 lg:px-12">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          {/* Logo column */}
-          <div className="flex-shrink-0 lg:w-auto">
-            <Link href="/" className="inline-block w-fit">
-              {/* Replace src below with your logo image URL */}
+    <footer className={`${inter.className} antialiased`}>
+      {/* White CTA header */}
+      <div className="bg-white">
+        <div
+          className={`${container} flex min-h-[122px] flex-col gap-5 py-4 lg:flex-row lg:items-start lg:justify-between lg:pb-0`}
+        >
+          <div className="lg:pt-2">
+            <Link href="/" className="inline-block">
               <Image
                 src="/logo.png"
                 alt="ZoikoMeds"
-                width={220}
+                width={290}
                 height={40}
-                className="h-9 w-auto object-contain"
-                priority
+                className="h-10 w-auto object-contain"
               />
+            </Link>
+            <p className="mt-2.5 text-[15px] font-semibold leading-5 text-[#1b2a55]">
+              The global search layer for medicine availability.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 lg:items-end">
+            <div className="flex gap-[31px] text-[13.5px] font-semibold leading-4 text-[#263d8b]">
+              <Link href="/sign-in/" className="hover:underline">
+                Sign In
+              </Link>
+              <Link href="/register" className="hover:underline">
+                Create Free Account
+              </Link>
+            </div>
+            <div className="flex flex-col gap-[11px] sm:flex-row">
+              <Link
+                href="/searchmed/"
+                className={`${buttonBase} bg-[#263d8b] text-white hover:bg-[#1e3172] sm:w-[212px]`}
+              >
+                Search Medicines <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/join-the-network/"
+                className={`${buttonBase} text-[#263d8b] hover:bg-slate-50 sm:w-[279px]`}
+              >
+                Join Our Pharmacy Network <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/request-a-briefing/"
+                className={`${buttonBase} text-[#263d8b] hover:bg-slate-50 sm:w-[196px]`}
+              >
+                Request a Briefing <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navy area */}
+      <div className="bg-[linear-gradient(96deg,#1a3069_0%,#152858_50%,#11204a_100%)] text-white">
+        <div className={container}>
+          {/* Trust row */}
+          <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-4 border-b border-white/10 py-3">
+            <ul className="flex flex-wrap items-center gap-x-9 gap-y-2">
+              {trustItems.map(({ text, icon: Icon }) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-1.5 text-sm font-semibold"
+                >
+                  <Icon
+                    className="h-[18px] w-[18px] text-[#5fd4cf]"
+                    strokeWidth={1.6}
+                  />
+                  {text}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/trust-center/"
+              className="flex items-center gap-2 text-sm font-semibold text-[#6ee0da] hover:text-white"
+            >
+              Explore our Trust Center <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          {/* Tagline + status pills column (left aligned together) */}
-          <div className="flex flex-col items-start gap-4 lg:flex-1 lg:px-4">
-            <p className="max-w-md text-sm leading-relaxed text-slate-400">
-              {t("footer.tagline")}
-            </p>
-
-            {/* Status pills */}
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-1.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/30">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                {t("footer.status.monitoring")}
+          {/* Status and social row */}
+          <div className="flex min-h-[62px] flex-wrap items-center justify-between gap-4 border-b border-white/10 py-3">
+            <div className="flex gap-[30px] text-sm font-semibold">
+              <Link
+                href="/trust-center/"
+                className="flex items-center gap-1.5 hover:text-[#6ee0da]"
+              >
+                <Activity
+                  className="h-[18px] w-[18px] text-[#5fd4cf]"
+                  strokeWidth={1.6}
+                />
+                System Status
+              </Link>
+              <Link
+                href="/enterprise/"
+                className="flex items-center gap-1.5 hover:text-[#6ee0da]"
+              >
+                <Globe
+                  className="h-[18px] w-[18px] text-[#5fd4cf]"
+                  strokeWidth={1.6}
+                />
+                Global Coverage
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="text-[13.5px] font-medium">
+                Connect with ZoikoMeds
               </span>
-              <span className="flex items-center gap-2 rounded-full bg-amber-500/10 px-4 py-1.5 text-xs font-medium text-amber-400 ring-1 ring-amber-500/30">
-                <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-400 text-[8px] font-bold text-amber-950">
-                  !
-                </span>
-                {t("footer.status.markets")}
-              </span>
+              <div className="flex gap-[11px]">
+                {socialLinks.map(({ label: name, href, icon: Icon }) => (
+                  <Link
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-white/25 bg-white/5 transition-colors hover:bg-white/15"
+                  >
+                    <Icon className="h-[18px] w-[18px]" />
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Badges column */}
-          <div className="flex flex-shrink-0 flex-col items-start gap-3 lg:items-end">
-            <div className="flex flex-wrap items-start gap-3 lg:justify-end">
-              <span className="flex items-center gap-2 rounded-full border border-slate-600/60 px-4 py-2 text-xs font-medium text-slate-300">
-                <Shield className="h-3.5 w-3.5 text-slate-400" />
-                {t("footer.badge.privacy")}
-              </span>
-              <span className="flex items-center gap-2 rounded-full border border-slate-600/60 px-4 py-2 text-xs font-medium text-slate-300">
-                <BadgeCheck className="h-3.5 w-3.5 text-slate-400" />
-                {t("footer.badge.verified")}
-              </span>
-              <span className="flex items-center gap-2 rounded-full border border-slate-600/60 px-4 py-2 text-xs font-medium text-slate-300">
-                <Lock className="h-3.5 w-3.5 text-slate-400" />
-                {t("footer.badge.noStock")}
-              </span>
-            </div>
-            <div className="flex w-full items-center gap-3 lg:justify-start">
-              {socialLinks.map(({ label, href, icon: Icon }) => (
-                <Link
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-600/60 text-slate-400 transition-colors hover:border-slate-400 hover:text-slate-200"
+          {/* Link columns */}
+          <nav className="grid grid-cols-2 gap-x-4 gap-y-10 border-b border-white/10 pb-[52px] pt-[44px] sm:grid-cols-3 lg:grid-cols-4 xl:min-h-[332px] xl:grid-cols-7">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h4 className="mb-[14px] text-sm font-semibold leading-5 text-[#6ee0da]">
+                  {label(column.title, column.titleKey)}
+                </h4>
+                <ul className="space-y-2">
+                  {column.links.map(([text, href, key]) => (
+                    <li key={text} className="text-[13.5px] leading-[18px]">
+                      <Link
+                        href={href}
+                        className="text-slate-200 transition-colors hover:text-white"
+                      >
+                        {label(text, key)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+
+          {/* Headquarters */}
+          <div className="border-b border-white/10 pb-4 pt-4">
+            <h3 className="text-[19px] font-bold leading-7">
+              Zoiko Group Headquarters
+            </h3>
+            <div className="mt-3 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {headquarters.map((hq) => (
+                <div
+                  key={hq.title}
+                  className="min-h-[104px] border-l-[3px] border-[#1a9691] pl-[10px]"
                 >
-                  <Icon className="h-4 w-4" />
-                </Link>
+                  <h4 className="text-sm font-semibold leading-5 text-[#6ee0da]">
+                    {hq.title}
+                  </h4>
+                  <address className="mt-1.5 text-[13px] not-italic leading-[22px] text-slate-300">
+                    {hq.lines.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </address>
+                </div>
               ))}
             </div>
+            <p className="mt-6 text-xs text-slate-400">
+              Corporate headquarters do not indicate medicine availability or
+              service activation in a market.
+            </p>
+          </div>
+
+          {/* Legal & Trust */}
+          <div className="pt-3">
+            <h4 className="text-sm font-semibold leading-5 text-[#6ee0da]">
+              Legal &amp; Trust
+            </h4>
+            <ul className="mt-3 flex flex-wrap gap-x-[29px] gap-y-2">
+              {legalLinks.map(([text, href, key]) => (
+                <li
+                  key={text}
+                  className="text-[13px] font-semibold leading-[18px]"
+                >
+                  <Link href={href} className="hover:text-[#6ee0da]">
+                    {label(text, key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Disclaimer */}
+          <div className="mt-3 flex gap-[10px] rounded-md border border-white/15 bg-white/[0.04] px-3 py-[11px]">
+            <Info
+              className="mt-px h-[19px] w-[19px] shrink-0 text-[#5fd4cf]"
+              strokeWidth={1.6}
+            />
+            <div className="text-[12px] leading-[19px] text-slate-400">
+              <p>
+                <strong className="font-semibold text-white">
+                  Medicine availability and safety:
+                </strong>{" "}
+                ZoikoMeds provides medicine availability information, including
+                reported signals from participating verified pharmacies.
+                Availability is confidence-based and not a guarantee of stock.
+              </p>
+              <p className="mt-1.5 xl:max-w-[1200px]">
+                ZoikoMeds is not a pharmacy and does not prescribe, dispense,
+                sell, deliver, or recommend medicines, or provide medical
+                advice. Confirm availability directly with the pharmacy. Local
+                laws, prescription and verification requirements, and pharmacist
+                judgment apply.
+              </p>
+              <p className="mt-1.5">
+                <strong className="font-semibold text-white">
+                  Medical emergency?
+                </strong>{" "}
+                Contact your local emergency services immediately.
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="mt-5 flex flex-col gap-3 border-t border-white/10 py-[17px] text-[12.5px] sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-slate-400">
+              ZoikoMeds is a governed platform operated by Zoiko Healthcare
+              Inc., a subsidiary of Zoiko Group Inc.
+            </p>
+            <p className="font-semibold">
+              © {year} Zoiko Group Inc. All rights reserved.
+            </p>
           </div>
         </div>
-      </div>
-
-      <div className="border-t border-slate-700/60" />
-
-      {/* Link columns */}
-      <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-8">
-          <FooterColumn title="footer.columns.platform" links={platformLinks} t={t} />
-          <FooterColumn title="footer.columns.pharmacies" links={pharmacyLinks} t={t} />
-          <FooterColumn title="footer.columns.providers" links={providerLinks} t={t} />
-          <FooterColumn title="footer.columns.enterprise" links={enterpriseLinks} t={t} />
-          <FooterColumn title="footer.columns.company" links={trustLinks} t={t} />
-          <FooterColumn title="footer.columns.legal" links={legalLinks} t={t} />
-        </div>
-
-        {/* HQ addresses */}
-        <div className="mt-12 flex flex-col gap-6 sm:flex-row sm:gap-12">
-          <div className="flex gap-3 text-sm">
-            <span className="font-semibold text-teal-400">{t("footer.hq.us")}</span>
-            <span className="text-slate-400">
-              1401 21st Street, Suite R,
-              <br />
-              Sacramento, CA 95811, USA
-            </span>
-          </div>
-          <div className="flex gap-3 text-sm">
-            <span className="font-semibold text-teal-400">{t("footer.hq.eu")}</span>
-            <span className="text-slate-400">
-              67–69 Great Portland Street, 5th Floor,
-              <br />
-              London W1W 5PF, UK
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="border-t border-slate-700/60" />
-
-      {/* Copyright line */}
-      <div className="mx-auto max-w-7xl px-6 py-5 text-xs text-slate-500 sm:px-8 lg:px-12">
-        {t("footer.operator", { year })}
-      </div>
-
-      {/* Disclaimer box */}
-      <div className="mx-auto max-w-7xl px-6 pb-8 sm:px-8 lg:px-12">
-        <div className="flex gap-3 rounded-xl border border-slate-700/60 bg-slate-800/30 p-4 sm:p-5">
-          <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-teal-400" />
-          <p className="text-xs leading-relaxed text-slate-400">
-            {t("footer.disclaimer.intro")}{" "}
-            <span className="font-semibold text-slate-300">
-              {t("footer.disclaimer.emphasis")}
-            </span>{" "}
-            {t("footer.disclaimer.rest")}
-          </p>
-        </div>
-      </div>
-
-      <div className="border-t border-slate-700/60" />
-
-      {/* Bottom bar */}
-      <div className="mx-auto flex max-w-7xl flex-col-reverse items-center justify-between gap-4 px-6 py-6 text-xs text-slate-500 sm:flex-row sm:px-8 lg:px-12">
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-start">
-          {bottomLinks.map((link, idx) => (
-            <span key={link.key} className="flex items-center">
-              <Link href={link.href} className="hover:text-slate-300">
-                {t(link.key)}
-              </Link>
-              {idx < bottomLinks.length - 1 && (
-                <span className="ml-4 text-slate-700">|</span>
-              )}
-            </span>
-          ))}
-        </div>
-        <div>{t("footer.copyright", { year })}</div>
       </div>
     </footer>
   );
